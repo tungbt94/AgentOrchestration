@@ -21,11 +21,20 @@ class Config:
         for key, value in os.environ.items():
             if key.startswith(prefix):
                 config_key = key[len(prefix):].lower().replace("_", ".")
-                self._set_nested(config_key, value)
+
+                # Trim and parse case-insensitive true/false booleans
+                stripped_val = value.strip().lower()
+                coerced_value: Any = value
+                if stripped_val == "true":
+                    coerced_value = True
+                elif stripped_val == "false":
+                    coerced_value = False
+
+                self._set_nested(config_key, coerced_value)
 
     def _set_nested(self, key: str, value: Any) -> None:
         parts = key.split(".")
-        current = self._data
+        current: Any = self._data
         for part in parts[:-1]:
             if part not in current:
                 current[part] = {}
@@ -34,7 +43,7 @@ class Config:
 
     def get(self, key: str, default: Any = None) -> Any:
         parts = key.split(".")
-        current = self._data
+        current: Any = self._data
         for part in parts:
             if isinstance(current, dict):
                 current = current.get(part)

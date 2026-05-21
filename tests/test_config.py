@@ -1,4 +1,4 @@
-import pytest
+import pytest  # noqa: F401
 from src.common.config import Config
 
 
@@ -31,6 +31,20 @@ class TestConfig:
         data = config.to_dict()
         assert data["key1"] == "value1"
         assert data["key2"] == "value2"
+
+    def test_env_override_boolean_coercion(self, monkeypatch):
+        monkeypatch.setenv("AO_FEATURE_ENABLED", "false")
+        monkeypatch.setenv("AO_DEBUG_MODE", "true")
+        monkeypatch.setenv("AO_TRIMMED_FLAG", "  true  ")
+        monkeypatch.setenv("AO_UPPER_FLAG", "FALSE")
+        monkeypatch.setenv("AO_STRING_VAL", "not_a_bool")
+
+        config = Config()
+        assert config.get("feature.enabled") is False
+        assert config.get("debug.mode") is True
+        assert config.get("trimmed.flag") is True
+        assert config.get("upper.flag") is False
+        assert config.get("string.val") == "not_a_bool"
 
 # 2019-02-01T18:58:35 update
 
