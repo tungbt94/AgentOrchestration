@@ -23,6 +23,13 @@ jobs:
         uses: astral-sh/setup-uv@v3
       - name: Install dependencies
         run: uv sync
+      - name: Verify generated manifest
+        run: |
+          uv lock
+          if ! git diff --exit-code uv.lock; then
+            echo "::error::Generated manifest (uv.lock) is out of sync with pyproject.toml. Please run 'uv lock' locally and commit the changes."
+            exit 1
+          fi
       - name: Run tests
         run: uv run pytest --cov=src tests/
       - name: Lint
